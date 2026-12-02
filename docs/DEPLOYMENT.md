@@ -1,6 +1,6 @@
 # Deployment
 
-The production portfolio runs on Vercel from the `frontend/` directory. The Vite app and the Vercel functions in `frontend/api/` use the same origin. Set the Vercel project's root directory to `frontend` so it picks up the functions and `frontend/vercel.json`. Leave `VITE_API_BASE_URL` unset for that setup.
+The production portfolio runs on Vercel from the `frontend/` directory using Node.js 22. The Vite app and the Vercel functions in `frontend/api/` use the same origin. Set the Vercel project's root directory to `frontend` so it picks up the functions and `frontend/vercel.json`. Leave `VITE_API_BASE_URL` unset for that setup.
 
 ## Environment
 

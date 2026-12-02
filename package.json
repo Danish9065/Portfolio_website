@@ -1,6 +1,7 @@
 {
   "name": "portfolio-webapp",
   "private": true,
+  "engines": { "node": "22.x" },
   "scripts": {
     "dev:frontend": "npm --prefix frontend run dev",
     "build:frontend": "npm --prefix frontend run build",

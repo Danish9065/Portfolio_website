@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import portfolioHandler, { portfolioEndpoints } from "./api/[endpoint].js";
 
 dotenv.config();
 
@@ -13,6 +14,10 @@ app.all(/^\/api\/(.+)$/, async (req, res) => {
   const route = req.params[0];
   if (!route || route.includes("..")) {
     return res.status(400).json({ error: "Invalid API route" });
+  }
+
+  if (portfolioEndpoints.includes(route)) {
+    return portfolioHandler({ method: req.method, query: { endpoint: route } }, res);
   }
 
   try {
