@@ -25,10 +25,10 @@ export const getProjects = async (): Promise<Project[]> => {
   return (data ?? []) as Project[];
 };
 
-export const getProjectBySlug = async (slug: string): Promise<Project> => {
-  const { data, error } = await requireSupabase().from("projects").select("*").eq("slug", slug).single();
-  if (error || !data) throw new Error("Project not found");
-  return data as Project;
+export const getProjectBySlug = async (slug: string): Promise<Project | null> => {
+  const { data, error } = await requireSupabase().from("projects").select("*").eq("slug", slug).maybeSingle();
+  if (error) throw error;
+  return data as Project | null;
 };
 
 export const getSkills = async (): Promise<Skill[]> => {

@@ -58,43 +58,55 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   }
 
   const payload = { name, email, purpose, message, company, budget };
-  let stored = false;
-  let inquiry_id = null;
+  const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const resendKey = process.env.RESEND_API_KEY;
+  const recipients = (process.env.CONTACT_RECEIVER_EMAIL || process.env.VITE_ADMIN_EMAILS || "danish90654@gmail.com")
+    .split(",").map((email) => email.trim()).filter(Boolean);
 
-  try {
-    const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
-    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (supabaseUrl && supabaseKey) {
-      const supabase = createClient(supabaseUrl, supabaseKey);
-      const { data, error } = await supabase.from("contact_inquiries").insert(payload).select().single();
-      if (!error && data) {
-        stored = true;
-        inquiry_id = data.id;
-      }
-    }
-  } catch (e) {
-    console.error("Supabase insert error:", e);
-  }
+  const saveInquiry = async () => {
+    if (!supabaseUrl || !supabaseKey) return null;
+    const supabase = createClient(supabaseUrl, supabaseKey);
+    const { data, error } = await supabase.from("contact_inquiries").insert(payload).select("id").single();
+    if (error) throw new Error(error.code);
+    return data.id as string;
+  };
 
-  let email_sent = false;
-  try {
-    if (process.env.RESEND_API_KEY) {
-      const resend = new Resend(process.env.RESEND_API_KEY);
-      await resend.emails.send({
-        from: process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev",
-        to: process.env.CONTACT_RECEIVER_EMAIL || process.env.VITE_ADMIN_EMAILS || "danish90654@gmail.com",
-        subject: `New Portfolio Inquiry: ${purpose}`,
-        text: `Name: ${name}\nEmail: ${email}\nCompany: ${company || "N/A"}\nBudget: ${budget || "N/A"}\n\nMessage:\n${message}`,
-      });
-      email_sent = true;
-    }
-  } catch (e) {
-    console.error("Resend error:", e);
+  const notifyByEmail = async () => {
+    if (!resendKey || recipients.length === 0) return false;
+    const resend = new Resend(resendKey);
+    const { data, error } = await resend.emails.send({
+      from: process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev",
+      to: recipients,
+      replyTo: email,
+      subject: `New Portfolio Inquiry: ${purpose}`,
+      text: `Name: ${name}\nEmail: ${email}\nCompany: ${company || "N/A"}\nBudget: ${budget || "N/A"}\n\nMessage:\n${message}`,
+    });
+    if (error) throw new Error(error.name);
+    return Boolean(data?.id);
+  };
+
+  const [inquiry, emailDelivery] = await Promise.allSettled([saveInquiry(), notifyByEmail()]);
+  if (inquiry.status === "rejected") console.error("Contact inquiry could not be stored.");
+  if (emailDelivery.status === "rejected") console.error("Contact email was rejected.");
+
+  const inquiry_id = inquiry.status === "fulfilled" ? inquiry.value : null;
+  const stored = Boolean(inquiry_id);
+  const email_sent = emailDelivery.status === "fulfilled" && emailDelivery.value;
+
+  if (!stored && !email_sent) {
+    return res.status(503).json({
+      status: "error",
+      message: "Your message could not be delivered. Please try again or email me directly.",
+      inquiry_id,
+      email_sent,
+      stored,
+    });
   }
 
   return res.status(200).json({
     status: stored && email_sent ? "success" : "partial_success",
-    message: "Message processed.",
+    message: "Thanks for reaching out. I’ve received your message and will get back to you.",
     inquiry_id,
     email_sent,
     stored,

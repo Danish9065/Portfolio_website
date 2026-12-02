@@ -4,7 +4,7 @@ import { ExperienceTimeline } from "../components/ExperienceTimeline";
 import { RevealSection } from "../components/RevealSection";
 import { SectionHeader } from "../components/SectionHeader";
 
-export function ExperiencePage() {
+export function ExperiencePage({ embedded = false }: { embedded?: boolean }) {
   const { data = [] } = useQuery({ queryKey: ["experience"], queryFn: getExperience });
-  return <RevealSection className="container-shell py-14"><SectionHeader eyebrow="Experience" title="Experience and education" body="A timeline of my work, learning, certifications, and technical growth." /><ExperienceTimeline items={data} /></RevealSection>;
+  return <RevealSection className="container-shell py-14"><SectionHeader as={embedded ? "h2" : "h1"} eyebrow="Experience" title="Experience and education" body="A timeline of my work, learning, certifications, and technical growth." /><ExperienceTimeline items={data} /></RevealSection>;
 }

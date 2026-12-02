@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
+import { Seo } from "./components/Seo";
 import { ToastProvider } from "./components/ToastProvider";
 import { RequireAdmin } from "./components/admin/RequireAdmin";
 import { AdminLayout } from "./layouts/AdminLayout";
@@ -7,6 +8,7 @@ import { AboutPage } from "./pages/AboutPage";
 import { ContactPage } from "./pages/ContactPage";
 import { ExperiencePage } from "./pages/ExperiencePage";
 import { HomePage } from "./pages/HomePage";
+import { NotFoundPage } from "./pages/NotFoundPage";
 import { ProjectDetailPage } from "./pages/ProjectDetailPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
 import { ResumePage } from "./pages/ResumePage";
@@ -22,20 +24,27 @@ import { AdminResumePage } from "./pages/admin/AdminResumePage";
 import { AdminServicesPage } from "./pages/admin/AdminServicesPage";
 import { AdminTestimonialsPage } from "./pages/admin/AdminTestimonialsPage";
 
+const publicPages = [
+  { path: "/about", title: "About", description: "Learn about Danish MD’s background in full-stack development and AI.", Page: AboutPage },
+  { path: "/projects", title: "Projects", description: "Explore AI and full-stack projects, with case studies, source code, and live demos.", Page: ProjectsPage },
+  { path: "/experience", title: "Experience", description: "Browse Danish MD’s work experience, education, and certifications.", Page: ExperiencePage },
+  { path: "/services", title: "Services", description: "Learn about web development, backend integration, and AI development services.", Page: ServicesPage },
+  { path: "/resume", title: "Résumé", description: "Review Danish MD’s skills and experience, and download the PDF résumé.", Page: ResumePage },
+  { path: "/testimonials", title: "Testimonials", description: "Read feedback from people who have worked with Danish MD.", Page: TestimonialsPage },
+  { path: "/contact", title: "Contact", description: "Contact Danish MD about hiring, freelance development, or a project.", Page: ContactPage },
+];
+
 export default function App() {
   return (
     <ToastProvider>
       <Routes>
         <Route element={<PublicLayout />}>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/" element={<><Seo /><HomePage /></>} />
+          {publicPages.map(({ path, title, description, Page }) => (
+            <Route key={path} path={path} element={<><Seo path={path} title={`${title} — Danish MD`} description={description} /><Page /></>} />
+          ))}
           <Route path="/projects/:slug" element={<ProjectDetailPage />} />
-          <Route path="/experience" element={<ExperiencePage />} />
-          <Route path="/services" element={<ServicesPage />} />
-          <Route path="/resume" element={<ResumePage />} />
-          <Route path="/testimonials" element={<TestimonialsPage />} />
-          <Route path="/contact" element={<ContactPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
         <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route element={<RequireAdmin />}>
@@ -50,7 +59,6 @@ export default function App() {
             <Route path="testimonials" element={<AdminTestimonialsPage />} />
           </Route>
         </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </ToastProvider>
   );

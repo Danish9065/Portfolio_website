@@ -8,7 +8,7 @@ import { SkillBadge } from "../components/SkillBadge";
 
 const RESUME_FILENAME = "Danish-MD-Resume.pdf";
 
-export function ResumePage() {
+export function ResumePage({ embedded = false }: { embedded?: boolean }) {
   const profile = useQuery({ queryKey: ["profile"], queryFn: getProfile });
   const skills = useQuery({ queryKey: ["skills"], queryFn: getSkills });
   const resumeUrl = profile.data?.resume_url ?? null;
@@ -41,7 +41,7 @@ export function ResumePage() {
 
   return (
     <RevealSection className="container-shell py-14">
-      <SectionHeader eyebrow="Resume" title="Professional snapshot" body="A concise overview of my background, skills, and technical strengths." />
+      <SectionHeader as={embedded ? "h2" : "h1"} eyebrow="Resume" title="Professional snapshot" body="A concise overview of my background, skills, and technical strengths." />
       <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
         <div className="panel rounded-lg p-6">
           <h3 className="text-2xl font-semibold text-white">{profile.data?.full_name ?? "Danish MD"}</h3>

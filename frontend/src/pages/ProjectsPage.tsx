@@ -7,7 +7,7 @@ import { ProjectCard } from "../components/ProjectCard";
 import { RevealSection } from "../components/RevealSection";
 import { SectionHeader } from "../components/SectionHeader";
 
-export function ProjectsPage() {
+export function ProjectsPage({ embedded = false }: { embedded?: boolean }) {
   const [query, setQuery] = useState("");
   const { data = [] } = useQuery({ queryKey: ["projects"], queryFn: getProjects });
   const filtered = useMemo(() => {
@@ -16,7 +16,7 @@ export function ProjectsPage() {
   }, [data, query]);
   return (
     <RevealSection id="projects" className="container-shell scroll-mt-16 py-14 sm:py-20">
-      <SectionHeader eyebrow="Projects" title="Case-study oriented work" body="Search by stack, domain, type, or keyword." />
+      <SectionHeader as={embedded ? "h2" : "h1"} eyebrow="Projects" title="Case-study oriented work" body="Search by stack, domain, type, or keyword." />
       <label className="mb-8 flex max-w-xl items-center gap-3 rounded-md border border-line bg-panel px-4 py-3">
         <Search className="h-5 w-5 text-muted" />
         <input className="w-full bg-transparent text-sm outline-none" placeholder="Search projects" value={query} onChange={(event) => setQuery(event.target.value)} />

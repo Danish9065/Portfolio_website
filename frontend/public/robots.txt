@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Sitemap: https://danish-portfolio9065.vercel.app/sitemap.xml

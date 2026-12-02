@@ -6,7 +6,6 @@ import { type ElementType, type MouseEvent, type ReactNode, useEffect, useRef, u
 import { Link } from "react-router-dom";
 import { getHomeContent } from "../api/portfolio";
 import { LoadingSpinner } from "../components/LoadingSpinner";
-import { Seo } from "../components/Seo";
 import { HeroMedia } from "../components/sections/HeroMedia";
 import type { HomeContent, HomeProjectItem } from "../types/api";
 import { ContactPage } from "./ContactPage";
@@ -341,16 +340,15 @@ export function HomePage() {
 
   return (
     <div className="overflow-x-clip bg-[#0C0C0C]">
-      <Seo />
       <HeroSection content={content.hero} />
       {content.marquee.images.length ? <MarqueeSection images={content.marquee.images} /> : null}
       <AboutSection content={content.about} contactLabel={content.hero.contact_label} />
       <ServicesSection content={content.services} />
-      {content.projects.items.length ? <ProjectsSection content={content.projects} /> : <ProjectsPage />}
-      <div id="experience" className="scroll-mt-16"><ExperiencePage /></div>
-      <div id="resume" className="scroll-mt-16"><ResumePage /></div>
-      <div id="testimonials" className="scroll-mt-16"><TestimonialsPage /></div>
-      <div id="contact" className="scroll-mt-16"><ContactPage /></div>
+      {content.projects.items.length ? <ProjectsSection content={content.projects} /> : <div id="projects" className="scroll-mt-16"><ProjectsPage embedded /></div>}
+      <div id="experience" className="scroll-mt-16"><ExperiencePage embedded /></div>
+      <div id="resume" className="scroll-mt-16"><ResumePage embedded /></div>
+      <div id="testimonials" className="scroll-mt-16"><TestimonialsPage embedded /></div>
+      <div id="contact" className="scroll-mt-16"><ContactPage embedded /></div>
     </div>
   );
 }

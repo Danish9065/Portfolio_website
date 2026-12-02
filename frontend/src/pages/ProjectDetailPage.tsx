@@ -6,12 +6,14 @@ import { ErrorMessage } from "../components/ErrorMessage";
 import { LoadingSpinner } from "../components/LoadingSpinner";
 import { RevealSection } from "../components/RevealSection";
 import { Seo } from "../components/Seo";
+import { NotFoundPage } from "./NotFoundPage";
 
 export function ProjectDetailPage() {
   const { slug = "" } = useParams();
   const { data, isLoading, error } = useQuery({ queryKey: ["project", slug], queryFn: () => getProjectBySlug(slug), enabled: Boolean(slug) });
   if (isLoading) return <RevealSection className="container-shell py-14"><LoadingSpinner /></RevealSection>;
-  if (error || !data) return <RevealSection className="container-shell py-14"><ErrorMessage message="Project not found." /></RevealSection>;
+  if (error) return <RevealSection className="container-shell py-14"><ErrorMessage message="This project could not be loaded. Please try again in a moment." /></RevealSection>;
+  if (!data) return <NotFoundPage project />;
   return (
     <RevealSection className="container-shell py-14">
       <Seo title={`${data.title} — Danish MD`} description={data.short_description} image={data.image_url} path={`/projects/${data.slug}`} type="article" />
